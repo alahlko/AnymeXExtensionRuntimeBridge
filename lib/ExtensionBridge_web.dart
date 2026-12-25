@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:http/http.dart' as http;
+import 'package:http/http.dart' as http_lib;
 import 'package:isar_community/isar.dart';
 
 typedef GetDirectory = Future<Directory?> Function({
@@ -34,12 +34,12 @@ class AnymeXExtensionBridge {
 
   static Future<void> init({
     required GetDirectory getDirectory,
-    http.Client? http,
+    http_lib.Client? http,
     Isar? isarInstance,
     String? projectName,
   }) async {}
 
-  static void updateHttpClient(http.Client client) {}
+  static void updateHttpClient(http_lib.Client client) {}
 
   static Future<void> setDns({
     required String mode,

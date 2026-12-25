@@ -28,3 +28,6 @@ export 'Services/Sora/Models/Source.dart';
 export 'Services/Tsundoku/Models/Source.dart';
 export 'Engines/TorrentEngine/Models/TorrentInfo.dart';
 export 'Engines/TorrentEngine/TorrServerAddon.dart';
+export 'Runtime/RuntimePaths.dart';
+export 'Services/Mangayomi/Eval/dart/model/filter.dart';
+export 'Torrent/torrent_url_detector.dart';

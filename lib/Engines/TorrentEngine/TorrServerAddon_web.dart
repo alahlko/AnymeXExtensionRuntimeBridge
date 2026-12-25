@@ -23,6 +23,12 @@ class TorrServerAddon extends Addon {
   void setActiveFile(TorrentFileStat file) {}
   void switchStreamFile(int fileIndex) {}
   Future<TorrentInfo?> refreshActiveTorrent() async => null;
+  Future<TorrentInfo> addForDownload({
+    required String url,
+    String? title,
+    Duration timeout = const Duration(seconds: 30),
+  }) async =>
+      throw UnsupportedError('TorrServer is unavailable in a browser.');
   Future<dynamic> ensureStarted() async =>
       throw UnsupportedError('TorrServer is unavailable in a browser.');
 
