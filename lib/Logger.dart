@@ -6,7 +6,7 @@ class Logger {
   static void init() => initKotlinLogging();
 
   static void log(String message, {bool show = false}) {
-    AnymeXExtensionBridge.onLog(message, show);
+    AnymeXExtensionBridge.onLog?.call(message, show);
   }
 
   static void initKotlinLogging() {

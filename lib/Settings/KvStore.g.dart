@@ -13,9 +13,9 @@ extension GetKvEntryCollection on Isar {
   IsarCollection<KvEntry> get kvEntrys => this.collection();
 }
 
-const KvEntrySchema = CollectionSchema(
+final KvEntrySchema = CollectionSchema(
   name: r'KvEntry',
-  id: -6622422974193289826,
+  id: int.parse('-6622422974193289826'),
   properties: {
     r'key': PropertySchema(
       id: 0,
@@ -35,7 +35,7 @@ const KvEntrySchema = CollectionSchema(
   idName: r'id',
   indexes: {
     r'key': IndexSchema(
-      id: -4906094122524121629,
+      id: int.parse('-4906094122524121629'),
       name: r'key',
       unique: true,
       replace: false,

@@ -11,7 +11,7 @@ typedef GetDirectory = Future<Directory?> Function({
 
 class BridgeContext {
   final Isar isar;
-  final http.Client? http;
+  final http_lib.Client? http;
   final GetDirectory getDirectory;
 
   const BridgeContext({
