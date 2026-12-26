@@ -7,6 +7,13 @@ import '../anymex_extension_runtime_bridge.dart';
 
 part 'KvStore.g.dart';
 
+abstract interface class KvStoreBackend {
+  String? getSync(String key);
+  Future<void> set(String key, String encodedValue);
+  void setSync(String key, String encodedValue);
+  Future<void> remove(String key);
+}
+
 @collection
 class KvEntry {
   Id id = Isar.autoIncrement;
@@ -18,6 +25,16 @@ class KvEntry {
 }
 
 class KvStore {
+  static KvStoreBackend? _browserBackend;
+
+  static void registerBrowserBackend(KvStoreBackend backend) {
+    _browserBackend = backend;
+  }
+
+  static void clearBrowserBackend(KvStoreBackend backend) {
+    if (identical(_browserBackend, backend)) _browserBackend = null;
+  }
+
   static Isar? get _isar {
     try {
       return AnymeXExtensionBridge.context.isar;
@@ -27,6 +44,11 @@ class KvStore {
   }
 
   static Future<void> set(String key, dynamic value) async {
+    final browserBackend = _browserBackend;
+    if (browserBackend != null) {
+      await browserBackend.set(key, _encode(value));
+      return;
+    }
     final isar = _isar;
     if (isar == null) return;
     try {
@@ -46,6 +68,11 @@ class KvStore {
   }
 
   static void setSync(String key, dynamic value) {
+    final browserBackend = _browserBackend;
+    if (browserBackend != null) {
+      browserBackend.setSync(key, _encode(value));
+      return;
+    }
     final isar = _isar;
     if (isar == null) return;
     try {
@@ -69,6 +96,50 @@ class KvStore {
   }
 
   static T? get<T>(String key) {
+    final browserBackend = _browserBackend;
+    if (browserBackend != null) {
+      try {
+        final encoded = browserBackend.getSync(key);
+        if (encoded == null) return null;
+        final decoded = _decode(encoded);
+        if (decoded is T) return decoded;
+        if (decoded is List) {
+          if (<String>[] is T || T.toString() == 'List<String>') {
+            return decoded
+                .map((value) => value is String ? value : value?.toString() ?? '')
+                .toList()
+                .cast<String>() as T;
+          }
+          if (<int>[] is T || T.toString() == 'List<int>') {
+            return decoded
+                .map((value) => value is int
+                    ? value
+                    : int.tryParse(value?.toString() ?? '') ?? 0)
+                .toList()
+                .cast<int>() as T;
+          }
+          if (<double>[] is T || T.toString() == 'List<double>') {
+            return decoded
+                .map((value) => value is double
+                    ? value
+                    : double.tryParse(value?.toString() ?? '') ?? 0.0)
+                .toList()
+                .cast<double>() as T;
+          }
+          if (<bool>[] is T || T.toString() == 'List<bool>') {
+            return decoded
+                .map((value) => value is bool
+                    ? value
+                    : value?.toString().toLowerCase() == 'true')
+                .toList()
+                .cast<bool>() as T;
+          }
+        }
+        return null;
+      } catch (_) {
+        return null;
+      }
+    }
     final isar = _isar;
     if (isar == null) return null;
     try {
@@ -102,6 +173,11 @@ class KvStore {
   }
 
   static Future<void> remove(String key) async {
+    final browserBackend = _browserBackend;
+    if (browserBackend != null) {
+      await browserBackend.remove(key);
+      return;
+    }
     final isar = _isar;
     if (isar == null) return;
     try {

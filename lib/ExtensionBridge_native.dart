@@ -24,6 +24,9 @@ class AnymeXExtensionBridge {
   static bool _initialized = false;
   static String projectName = 'AnymeX';
 
+  /// Kept for shared startup code. Native storage remains backed by Isar.
+  static void configureBrowserStorage(KvStoreBackend backend) {}
+
   /// A safe default [GetDirectory] implementation using `path_provider`.
   ///
   /// By default, it stores data under [getApplicationSupportDirectory] in a

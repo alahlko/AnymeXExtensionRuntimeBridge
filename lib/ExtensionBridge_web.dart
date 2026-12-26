@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:http/http.dart' as http_lib;
 import 'package:isar_community/isar.dart';
 
+import 'Settings/KvStore.dart';
+
 typedef GetDirectory = Future<Directory?> Function({
   String? subPath,
   bool useCustomPath,
@@ -27,6 +29,8 @@ class BridgeContext {
 class AnymeXExtensionBridge {
   AnymeXExtensionBridge._();
 
+  static KvStoreBackend? _browserKvStoreBackend;
+
   static late BridgeContext context;
   static bool get isInitialized => false;
   static List<CollectionSchema<dynamic>> get isarSchema => const [];
@@ -41,11 +45,20 @@ class AnymeXExtensionBridge {
 
   static void updateHttpClient(http_lib.Client client) {}
 
+  static void configureBrowserStorage(KvStoreBackend backend) {
+    _browserKvStoreBackend = backend;
+    KvStore.registerBrowserBackend(backend);
+  }
+
   static Future<void> setDns({
     required String mode,
     String? ip,
     String? url,
   }) async {}
 
-  static void dispose() {}
+  static void dispose() {
+    final backend = _browserKvStoreBackend;
+    if (backend != null) KvStore.clearBrowserBackend(backend);
+    _browserKvStoreBackend = null;
+  }
 }
